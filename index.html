@@ -138,7 +138,7 @@
       const g = Number(document.getElementById("g").value);
       
       const box = document.getElementById("resultBox");
-      box.innerHTML = '<div class="loading">GASからR1,R2取得中...</div>';
+      box.innerHTML = '<div class="loading">GASからS1,S2取得中...</div>';
       
       try {
         const res = await fetch(GAS_URL, {
@@ -153,14 +153,14 @@
         const S2 = Number(data.S2);
         
         if (isNaN(R1) || isNaN(R2)) {
-          box.innerHTML = '<div class="loading">エラー: R1,R2が数値ではありません</div>';
+          box.innerHTML = '<div class="loading">エラー: S1,S2が数値ではありません</div>';
           console.log('GAS response:', data);
           return;
         }
         
         box.innerHTML = `
-          <div><span class="label">S1</span><span class="value">${R1.toFixed(6)}</span></div>
-          <div><span class="label">S2</span><span class="value">${R2.toFixed(6)}</span></div>
+          <div><span class="label">S1</span><span class="value">${S1.toFixed(6)}</span></div>
+          <div><span class="label">S2</span><span class="value">${S2.toFixed(6)}</span></div>
         `;
         
       } catch (e) {
