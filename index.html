@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Calculator v3</title>
+  <style>
+    :root {
+      --main: #4f46e5;
+      --bg: #eef2ff;
+      --card: #ffffff;
+      --danger: #ef4444;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #e0e7ff, #f5f5f5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 10px;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--main);
+    }
+    .input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+    input:focus {
+      border-color: var(--main);
+      outline: none;
+      box-shadow: 0 0 5px rgba(79,70,229,0.3);
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+    }
+    button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .btn-calc {
+      background: var(--main);
+      color: white;
+    }
+    .btn-reset {
+      background: var(--danger);
+      color: white;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #ddd;
+      font-size: 15px;
+    }
+    .result div {
+      margin: 6px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .label {
+      font-weight: bold;
+      color: #555;
+    }
+    .value {
+      font-family: monospace;
+    }
+    .loading {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>計算エンジン v3</h2>
+    <div class="input-box">
+      <input id="B" type="number" placeholder="B" step="any">
+      <input id="S" type="number" placeholder="S" step="any">
+      <input id="T1" type="number" placeholder="T1" step="any">
+      <input id="T2" type="number" placeholder="T2" step="any">
+      <input id="R" type="number" placeholder="R" step="any">
+      <input id="r" type="number" placeholder="r" step="any">
+      <input id="g" type="number" placeholder="g" step="any">
+    </div>
+    <div class="btn-group">
+      <button class="btn-calc" onclick="calc()">計算する</button>
+      <button class="btn-reset" onclick="reset()">リセット</button>
+    </div>
+    <div class="result" id="resultBox">
+      <div><span class="label">S1</span><span class="value" id="S1">-</span></div>
+      <div><span class="label">S2</span><span class="value" id="S2">-</span></div>
+    </div>
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbw5y-fFOwQs13HGbyugMnsWA5Y6nEXbwYIs2qVlRHF-1P4qdgQbIa8kLgXKU7NRRDYY/exec";
+    
+    async function calc() {
+      const B = Number(document.getElementById("B").value);
+      const S = Number(document.getElementById("S").value);
+      const T1 = Number(document.getElementById("T1").value);
+      const T2 = Number(document.getElementById("T2").value);
+      const R = Number(document.getElementById("R").value);
+      const r = Number(document.getElementById("r").value);
+      const g = Number(document.getElementById("g").value);
+      
+      const box = document.getElementById("resultBox");
+      box.innerHTML = '<div class="loading">GASからR1,R2取得中...</div>';
+      
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({ B, S, T1, T2, R, r, g })
+        });
+        
+        if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
+        
+        const data = await res.json();
+        const S1 = Number(data.S1);
+        const S2 = Number(data.S2);
+        
+        if (isNaN(R1) || isNaN(R2)) {
+          box.innerHTML = '<div class="loading">エラー: R1,R2が数値ではありません</div>';
+          console.log('GAS response:', data);
+          return;
+        }
+        
+        box.innerHTML = `
+          <div><span class="label">S1</span><span class="value">${R1.toFixed(6)}</span></div>
+          <div><span class="label">S2</span><span class="value">${R2.toFixed(6)}</span></div>
+        `;
+        
+      } catch (e) {
+        box.innerHTML = `<div class="loading">エラー: ${e.message}</div>`;
+        console.error(e);
+      }
+    }
+
+    function reset() {
+      // 入力欄を全部クリア
+      const inputs = ["B", "S", "T1", "T2", "R", "r", "g"];
+      inputs.forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      
+      // 結果表示を初期状態に戻す
+      document.getElementById("resultBox").innerHTML = `
+        <div><span class="label">S1</span><span class="value" id="S1">-</span></div>
+        <div><span class="label">S2</span><span class="value" id="S2">-</span></div>
+      `;
+    }
+  </script>
+</body>
+</html>
